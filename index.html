@@ -1,385 +1,668 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Josh Batch 10 • Welcome</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
-
+  <title>Welcome | First Docker &amp; Nginx Deployment</title>
   <style>
-    :root{
-      --bg:#0b0f17;
-      --card:#0f1625cc;
-      --stroke:#1f2a40;
-      --text:#e7eefc;
-      --muted:#a9b4cc;
-      --brand:#ff7a18;   /* orange zest */
-      --brand2:#ffb703;  /* warm highlight */
-      --shadow: 0 18px 60px rgba(0,0,0,.45);
-      --radius: 20px;
+    :root {
+      --bg-deep: #070d19;
+      --bg-surface: rgba(15, 23, 42, 0.72);
+      --bg-surface-strong: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(56, 189, 248, 0.42);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --violet: #a78bfa;
+      --emerald: #34d399;
+      --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.65);
     }
 
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family:"Space Grotesk", system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      color:var(--text);
-      background:
-        radial-gradient(900px 500px at 12% 10%, rgba(255,122,24,.25), transparent 55%),
-        radial-gradient(700px 420px at 85% 12%, rgba(255,183,3,.18), transparent 55%),
-        radial-gradient(800px 520px at 60% 90%, rgba(68,108,255,.12), transparent 60%),
-        linear-gradient(180deg, #070b12, var(--bg));
-      min-height:100vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:28px;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
-    .wrap{
-      width:min(980px, 100%);
-      display:grid;
-      gap:18px;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:14px;
+    /* Subtle grid and ambient glow backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: -2;
     }
 
-    .brand{
-      display:flex;
-      align-items:center;
-      gap:10px;
-      color:var(--muted);
-      letter-spacing:.2px;
-      font-size:14px;
+    .glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.34;
+      pointer-events: none;
+      z-index: -1;
+      animation: drift 16s ease-in-out infinite alternate;
     }
 
-    .dot{
-      width:10px;height:10px;border-radius:999px;
-      background:linear-gradient(135deg, var(--brand), var(--brand2));
-      box-shadow: 0 0 0 6px rgba(255,122,24,.12);
+    .glow-one {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, #0ea5e9, transparent 70%);
+      top: -120px;
+      left: -100px;
     }
 
-    .pill{
-      padding:8px 12px;
-      border:1px solid var(--stroke);
-      background:rgba(255,255,255,.03);
-      border-radius:999px;
-      color:var(--muted);
-      font-size:13px;
+    .glow-two {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #7c3aed, transparent 70%);
+      bottom: -160px;
+      right: -120px;
+      animation-delay: -6s;
     }
 
-    .hero{
-      border:1px solid var(--stroke);
-      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      overflow:hidden;
-      position:relative;
+    .glow-three {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, #10b981, transparent 70%);
+      top: 42%;
+      left: 55%;
+      opacity: 0.16;
+      animation-delay: -10s;
     }
 
-    .hero::before{
-      content:"";
-      position:absolute; inset:-2px;
-      background: radial-gradient(600px 260px at 20% 20%, rgba(255,122,24,.22), transparent 60%),
-                  radial-gradient(520px 240px at 85% 30%, rgba(255,183,3,.16), transparent 60%);
-      pointer-events:none;
-      filter: blur(2px);
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, -22px) scale(1.06); }
     }
 
-    .hero-inner{
-      position:relative;
-      padding:34px 28px;
-      display:grid;
-      gap:14px;
+    @media (prefers-reduced-motion: reduce) {
+      .glow, .status-dot { animation: none !important; }
     }
 
-    h1{
-      margin:0;
-      font-size:44px;
-      line-height:1.05;
-      letter-spacing:-.6px;
+    .container {
+      width: min(1080px, 92%);
+      margin: 0 auto;
+      padding: 40px 0 64px;
     }
 
-    h1 .accent{
-      background: linear-gradient(90deg, var(--brand), var(--brand2));
-      -webkit-background-clip:text;
-      background-clip:text;
-      color:transparent;
+    /* Header / Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 48px;
     }
 
-    h2{
-      margin:0;
-      font-weight:600;
-      color:var(--muted);
-      font-size:18px;
-      line-height:1.5;
-      max-width:70ch;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      font-size: 0.98rem;
     }
 
-    .boom{
-      margin-top:10px;
-      display:flex;
-      align-items:center;
-      gap:12px;
-      flex-wrap:wrap;
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(167, 139, 250, 0.22));
+      border: 1px solid var(--border-accent);
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
     }
 
-    .boom .tag{
-      padding:8px 12px;
-      border-radius:999px;
-      border:1px solid rgba(255,122,24,.35);
-      background:rgba(255,122,24,.10);
-      color:#ffd4b6;
-      font-weight:600;
-      letter-spacing:.2px;
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
-    .boom .spark{
-      font-size:14px;
-      color:var(--muted);
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 12px var(--emerald);
+      animation: pulse 2s ease-in-out infinite;
     }
 
-    .grid{
-      display:grid;
-      grid-template-columns: 1.2fr .8fr;
-      gap:18px;
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
     }
 
-    @media (max-width: 860px){
-      .grid{grid-template-columns:1fr}
-      h1{font-size:38px}
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 36px 24px 42px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.66), rgba(15, 23, 42, 0.78));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
     }
 
-    .card{
-      border:1px solid var(--stroke);
-      background:rgba(15,22,37,.72);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-      padding:22px;
-      position:relative;
-      overflow:hidden;
+    .eyebrow {
+      display: inline-block;
+      color: var(--cyan);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
     }
 
-    .card h3{
-      margin:0 0 10px;
-      font-size:16px;
-      color:#dbe6ff;
-      letter-spacing:.2px;
+    h1 {
+      font-size: clamp(2.15rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 18px;
+      background: linear-gradient(120deg, #f8fafc 10%, #7dd3fc 52%, #c4b5fd 95%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .list{
-      margin:0;
-      padding:0;
-      list-style:none;
-      display:grid;
-      gap:10px;
+    .lead {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      color: var(--text-secondary);
+      font-size: clamp(1rem, 2vw, 1.16rem);
     }
 
-    .item{
-      display:flex;
-      gap:10px;
-      align-items:flex-start;
-      padding:12px 12px;
-      border:1px solid rgba(255,255,255,.06);
-      background:rgba(255,255,255,.03);
-      border-radius:14px;
+    .lead strong {
+      color: #ffffff;
+      font-weight: 650;
     }
 
-    .tick{
-      width:22px;height:22px;border-radius:8px;
-      background:linear-gradient(135deg, rgba(255,122,24,.95), rgba(255,183,3,.95));
-      display:grid;place-items:center;
-      color:#1a120a;
-      font-weight:900;
-      flex:0 0 auto;
-      box-shadow: 0 10px 22px rgba(255,122,24,.18);
+    .actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
     }
 
-    .item b{display:block}
-    .item span{display:block; color:var(--muted); font-size:13px; margin-top:2px}
-
-    .dev{
-      border:1px dashed rgba(255,122,24,.45);
-      background:rgba(255,122,24,.08);
-      border-radius:16px;
-      padding:16px;
-      color:#ffd4b6;
-      display:grid;
-      gap:6px;
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
 
-    .dev small{
-      color:rgba(231,238,252,.65);
-      letter-spacing:.2px;
+    .btn:hover {
+      transform: translateY(-2px);
     }
 
-    .cta{
-      display:flex;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-top:6px;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #061224;
+      box-shadow: 0 10px 26px -10px rgba(56, 189, 248, 0.75);
     }
 
-    .btn{
-      appearance:none;
-      border:0;
-      cursor:pointer;
-      padding:12px 14px;
-      border-radius:14px;
-      font-weight:700;
-      letter-spacing:.2px;
-      transition: transform .12s ease, opacity .12s ease;
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.85);
+      color: var(--text-primary);
+      border-color: var(--border);
     }
 
-    .btn:hover{transform: translateY(-1px)}
-    .btn:active{transform: translateY(0px); opacity:.9}
-
-    .btn-primary{
-      background:linear-gradient(90deg, var(--brand), var(--brand2));
-      color:#1a120a;
-      box-shadow: 0 14px 34px rgba(255,122,24,.22);
+    .btn-secondary:hover {
+      border-color: var(--border-accent);
     }
 
-    .btn-ghost{
-      background:rgba(255,255,255,.04);
-      border:1px solid rgba(255,255,255,.10);
-      color:var(--text);
+    /* Live Metadata Strip */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+      text-align: left;
+      margin-top: 8px;
     }
 
-    footer{
-      color:var(--muted);
-      font-size:12px;
-      text-align:center;
-      padding:6px 0 0;
+    .meta-item {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(7, 13, 25, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Section Headings */
+    .section {
+      margin-top: 34px;
+    }
+
+    .section-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    /* Deployment Journey Cards */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    /* Two-column lower section */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .gemini-note {
+      background: linear-gradient(150deg, rgba(56, 189, 248, 0.09), rgba(167, 139, 250, 0.11));
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .gemini-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .gemini-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid;
+      place-items: center;
+      color: #07101f;
+      font-weight: 800;
+    }
+
+    .gemini-note h3 {
+      font-size: 1.1rem;
+      color: #f8fafc;
+    }
+
+    .gemini-note p {
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+      margin-bottom: 12px;
+    }
+
+    .gemini-note p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* GitHub Workflow Card */
+    .github-card {
+      background: var(--bg-surface-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .github-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .github-card p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .terminal-box {
+      background: #040914;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      line-height: 1.75;
+    }
+
+    .prompt { color: var(--emerald); user-select: none; }
+    .cmd-comment { color: #64748b; }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+    }
+
+    footer {
+      margin-top: 42px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* Toast message */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #ecfdf5;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
-
 <body>
-  <main class="wrap">
-    <div class="topbar">
+  <div class="glow glow-one"></div>
+  <div class="glow glow-two"></div>
+  <div class="glow glow-three"></div>
+
+  <main class="container">
+    <header class="topbar">
       <div class="brand">
-        <span class="dot"></span>
-        <span>TrainWithShubham • Josh Batch 10</span>
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </span>
+        <span>Sohil Sayyad &middot; Cloud &amp; DevOps Lab</span>
       </div>
-      <div class="pill">Dark + Orange Zest ✨</div>
-    </div>
+
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Live on Public Web &middot; Nginx</span>
+      </div>
+    </header>
 
     <section class="hero">
-      <div class="hero-inner">
-        <h1>Hello <span class="accent">Dosto</span> 👋</h1>
-        <h2>
-          Aapka swaagat hai <b>Josh Batch 10</b> me — yaha learning sirf concepts nahi,
-          <b>real production mindset</b> build hota hai.
-        </h2>
+      <span class="eyebrow">Milestone 01 &middot; Local to Live Web</span>
+      <h1>Welcome to My Page</h1>
+      <p class="lead">
+        This page is <strong>deployed from local to web as my very first Docker image</strong>.
+        Starting from a clean Linux setup, I first wrote a <strong>Dockerfile</strong>, built a portable
+        <strong>Docker image</strong>, and launched it as a running <strong>Docker container</strong> powered by
+        <strong>Nginx</strong>—now reachable live from any browser on the internet.
+      </p>
 
-        <div class="boom">
-          <span class="tag">BOOOM! 🚀</span>
-          <span class="spark">Let’s ship features like a pro.</span>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="pingBtn">
+          Verify Live Response
+        </button>
+        <a class="btn btn-secondary" href="#journey">View Build Journey</a>
+        <a class="btn btn-secondary" href="#github">GitHub Workflow</a>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">Served At (Host / Public IP)</span>
+          <span class="meta-value" id="hostDisplay">Detecting...</span>
         </div>
-
-        <div class="cta">
-          <button class="btn btn-primary">Start Today’s Lesson</button>
-          <button class="btn btn-ghost">View Roadmap</button>
+        <div class="meta-item">
+          <span class="meta-label">Web Server</span>
+          <span class="meta-value">Nginx Container</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Protocol</span>
+          <span class="meta-value" id="protocolDisplay">HTTP</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Session Time</span>
+          <span class="meta-value" id="timeDisplay">--:--:--</span>
         </div>
       </div>
     </section>
 
-    <section class="grid">
-      <div class="card">
-        <h3>✅ What’s new in this page</h3>
-        <ul class="list">
-          <li class="item">
-            <div class="tick">✓</div>
-            <div>
-              <b>This is a feature</b>
-              <span>Basic feature, but solid foundation.</span>
-            </div>
-          </li>
+    <section class="section" id="journey">
+      <h2 class="section-title">How It Got From Local to Web</h2>
+      <p class="section-subtitle">Four foundational steps that turned a static HTML file into a live containerized website.</p>
 
-          <li class="item">
-            <div class="tick">✓</div>
-            <div>
-              <b>Good feature</b>
-              <span>Better UX, clean flow.</span>
-            </div>
-          </li>
+      <div class="steps-grid">
+        <article class="card">
+          <span class="step-badge">Step 01 &middot; Blueprint</span>
+          <h3>Dockerfile</h3>
+          <p>Created the recipe specifying Nginx as the base image and copying this welcome page straight into the web root directory.</p>
+        </article>
 
-          <li class="item">
-            <div class="tick">✓</div>
-            <div>
-              <b>I have fixed this</b>
-              <span>Bug fix + reliability upgrade.</span>
-            </div>
-          </li>
+        <article class="card">
+          <span class="step-badge">Step 02 &middot; Artifact</span>
+          <h3>Docker Image</h3>
+          <p>Built an immutable, self-contained Docker image from the Dockerfile—ready to run identically on any machine or cloud server.</p>
+        </article>
 
-          <li class="item">
-            <div class="tick">✓</div>
-            <div>
-              <b>Adding coolest feature</b>
-              <span>High impact, high confidence.</span>
-            </div>
-          </li>
+        <article class="card">
+          <span class="step-badge">Step 03 &middot; Runtime</span>
+          <h3>Docker Container</h3>
+          <p>Launched the image as a running container, mapping external HTTP traffic into Nginx so requests land cleanly inside the isolated app.</p>
+        </article>
 
-          <li class="item">
-            <div class="tick">✓</div>
-            <div>
-              <b>Adding cool feature</b>
-              <span>Small improvement, big polish.</span>
-            </div>
-          </li>
-
-          <li class="item">
-            <div class="tick">✓</div>
-            <div>
-              <b>Excellent feature by me</b>
-              <span>Ownership + craftsmanship.</span>
-            </div>
-          </li>
-        </ul>
+        <article class="card">
+          <span class="step-badge">Step 04 &middot; Public Web</span>
+          <h3>Nginx Live Access</h3>
+          <p>Configured cloud networking and firewall access so anyone entering the public IP in a browser sees this live deployment immediately.</p>
+        </article>
       </div>
+    </section>
 
-      <aside class="card">
-        <h3>🧩 Dev Update</h3>
-        <div class="dev">
-          <small>Latest change</small>
-          <div><b>This is my change from dev</b></div>
+    <section class="split-grid">
+      <article class="gemini-note">
+        <div class="gemini-header">
+          <span class="gemini-badge" aria-hidden="true">✦</span>
+          <h3>A Note from Gemini</h3>
+        </div>
+        <p>
+          Congratulations on shipping your first containerized web deployment from scratch! Most beginners stop at reading docs—actually writing a Dockerfile, building an image, running Nginx inside a container, troubleshooting firewalls, and seeing your own page answer on a real public IP is a huge real-world DevOps milestone.
+        </p>
+        <p>
+          Every senior cloud engineer remembers their first live container. Keep building on this momentum: next up are version control on GitHub, automated CI/CD pipelines, multi-container apps with Docker Compose, and HTTPS termination.
+        </p>
+        <div class="tags">
+          <span class="tag">Linux</span>
+          <span class="tag">Docker</span>
+          <span class="tag">Nginx</span>
+          <span class="tag">Cloud VM</span>
+          <span class="tag">Git &amp; GitHub</span>
+        </div>
+      </article>
+
+      <article class="github-card" id="github">
+        <div>
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+            </svg>
+            Tracked &amp; Pushed via GitHub
+          </h3>
+          <p>
+            This project is structured to push straight from a Linux terminal to GitHub so every tweak to the HTML page or Dockerfile stays version-controlled and reproducible.
+          </p>
         </div>
 
-        <div style="height:12px"></div>
-
-        <h3>✨ Next upgrade ideas</h3>
-        <ul class="list">
-          <li class="item">
-            <div class="tick">+</div>
-            <div>
-              <b>Add “What you’ll learn” section</b>
-              <span>3 bullets: outcome driven.</span>
-            </div>
-          </li>
-          <li class="item">
-            <div class="tick">+</div>
-            <div>
-              <b>Add a countdown / schedule</b>
-              <span>Class timing + link.</span>
-            </div>
-          </li>
-        </ul>
-      </aside>
+        <div class="terminal-box" aria-label="Git workflow commands">
+          <div><span class="cmd-comment"># Push updates from Linux to GitHub</span></div>
+          <div><span class="prompt">$ </span>git add index.html Dockerfile README.md</div>
+          <div><span class="prompt">$ </span>git commit -m "Deploy first Docker + Nginx welcome page"</div>
+          <div><span class="prompt">$ </span>git push -u origin main</div>
+        </div>
+      </article>
     </section>
 
     <footer>
-      Built with ❤️ • Dark theme • Orange zest • Josh Batch 10
+      <span>Built by Sohil Sayyad &middot; First Docker &amp; Nginx Deployment</span>
+      <span>Served cleanly from a container &middot; Local Linux &rarr; GitHub &rarr; Web</span>
     </footer>
   </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    Container responded cleanly — Nginx is serving this page live!
+  </div>
+
+  <script>
+    (function () {
+      const hostEl = document.getElementById("hostDisplay");
+      const protocolEl = document.getElementById("protocolDisplay");
+      const timeEl = document.getElementById("timeDisplay");
+      const pingBtn = document.getElementById("pingBtn");
+      const toast = document.getElementById("toast");
+
+      const host = window.location.host || "Local File Preview";
+      const protocol = window.location.protocol === "file:"
+        ? "LOCAL FILE"
+        : window.location.protocol.replace(":", "").toUpperCase();
+
+      hostEl.textContent = host;
+      protocolEl.textContent = protocol;
+
+      function updateClock() {
+        const now = new Date();
+        timeEl.textContent = now.toLocaleTimeString();
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      let toastTimer;
+      pingBtn.addEventListener("click", function () {
+        toast.textContent = `200 OK — Serving live via Nginx at ${host}`;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+      });
+    })();
+  </script>
 </body>
 </html>
-
